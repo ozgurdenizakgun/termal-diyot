@@ -1,0 +1,126 @@
+! Temas anahtari: zamana bagli erime/donma, sabit bosluk (Python kiyasi)
+/NERR,0
+/PREP7
+hx=1e-3/(8*2**(nn-1))
+hy=0.25e-3/(2**(nn-1))
+nz=2**(nn-1)
+g0=0.40e-3
+gen=0.1173
+hacim=5.5e-3
+kgaz=0.026
+rt=1e-4
+hrad=0.1584
+tg=0.25e-3
+ht=16.25e-3
+wx=1e-3
+wz=0.5e-3
+ET,1,SOLID278
+rc=867.9*2070
+rl=867.9*236980
+MPTEMP,1,0,27.5,28.5,100
+MPDATA,ENTH,1,1,0,rc*27.5,rc*28.5+rl,rc*100+rl
+MP,DENS,2,2700
+MP,C,2,900
+MP,DENS,3,2500
+MP,C,3,1000
+MP,DENS,4,1
+MP,C,4,1000
+MPTEMP
+MPTEMP,1,0,27.5,28.5,100
+MPDATA,KXX,1,1,0.334,0.334,0.152,0.152
+MP,KXX,2,167
+MP,KXX,3,3.0
+MP,KXX,4,tg/rt
+BLOCK,0,wx,0,ht,0,wz
+LSEL,S,LENGTH,,wx
+LESIZE,ALL,,,NINT(wx/hx)
+LSEL,S,LENGTH,,ht
+LESIZE,ALL,,,NINT(ht/hy)
+LSEL,S,LENGTH,,wz
+LESIZE,ALL,,,nz
+ALLSEL
+MSHKEY,1
+MAT,2
+VMESH,ALL
+! hazne: y = 2..12 mm, once tamami oktadekan, sonra kanatlar
+ESEL,S,CENT,Y,2e-3,12e-3
+MPCHG,1,ALL
+ESEL,S,CENT,Y,2e-3,11e-3
+ESEL,R,CENT,X,0,0.25e-3
+MPCHG,2,ALL
+ESEL,S,CENT,Y,3e-3,12e-3
+ESEL,R,CENT,X,0.75e-3,wx
+MPCHG,2,ALL
+ESEL,S,CENT,Y,13e-3,13.25e-3
+MPCHG,4,ALL
+ESEL,S,CENT,Y,13.25e-3,15.25e-3
+MPCHG,3,ALL
+ALLSEL
+*GET,ndug,NODE,0,COUNT
+FINISH
+
+! yon=1: erime (bosluk acik sabit), yon=2: donma (bosluk kapali sabit)
+*DO,yon,1,2
+  gap=g0
+  TA=20
+  TB=40
+  *IF,yon,EQ,2,THEN
+    gap=0
+    TA=40
+    TB=20
+  *ENDIF
+  rg=1/(kgaz/(gap+kgaz*rt)+hrad)
+  /PREP7
+  MP,KXX,4,tg/rg
+  FINISH
+  /SOLU
+  ANTYPE,TRANS
+  NROPT,FULL
+  TIMINT,OFF
+  KBC,1
+  TUNIF,28
+  NEQIT,60
+  CNVTOL,HEAT,,1e-3,2,1e-6
+  OUTRES,ALL,LAST
+  NSEL,S,LOC,Y,0
+  D,ALL,TEMP,TA
+  NSEL,S,LOC,Y,ht
+  D,ALL,TEMP,TB
+  ALLSEL
+  TIME,0.001
+  NSUBST,1
+  SOLVE
+  TIMINT,ON
+  NSEL,S,LOC,Y,0
+  D,ALL,TEMP,TB
+  NSEL,S,LOC,Y,ht
+  D,ALL,TEMP,TA
+  ALLSEL
+  AUTOTS,ON
+  LNSRCH,ON
+  *DO,kk,1,12
+    TIME,5*kk
+    DELTIM,0.02,0.0005,0.25
+    SOLVE
+  *ENDDO
+  FINISH
+  /POST1
+  *DO,kk,1,12
+    SET,kk+1,LAST
+    *GET,zz,ACTIVE,0,SET,TIME
+    ESEL,S,MAT,,1
+    *GET,n1,ELEM,0,COUNT
+    ETABLE,ts,TEMP
+    ESEL,R,ETAB,ts,28,1000
+    n2=0
+    *GET,n2,ELEM,0,COUNT
+    ALLSEL
+    fi=n2/n1
+    *CFOPEN,sonuc_zaman_mapdl,csv,,APPEND
+    *VWRITE,nn,yon,zz,fi
+(F3.0,',',F3.0,',',F8.3,',',F8.4)
+    *CFCLOS
+  *ENDDO
+  FINISH
+*ENDDO
+/EXIT,NOSAVE

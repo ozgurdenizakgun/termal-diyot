@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Termal Diyot Panel: Proje Tanıtımı</title>
+<style>
+@page { size: A4; margin: 20mm 19mm 20mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI"; color: #777; } }
+body { font: 10.5pt/1.52 "Segoe UI", sans-serif; color: #191919; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 3mm; font-weight: 650; }
+h2 { font-size: 15.5pt; margin: 9mm 0 2.5mm; break-after: avoid; font-weight: 650; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.8mm; orphans: 3; widows: 3; } ul, ol { margin: 0 0 3mm; padding-left: 6mm; } li { margin-bottom: 1.2mm; }
+.alt { font-size: 12pt; color: #555; margin-bottom: 7mm; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 9.5pt; break-inside: avoid; }
+th { text-align: left; border-bottom: 1.2pt solid #191919; padding: 1.4mm 2mm; } td { border-bottom: .5pt solid #ccc; padding: 1.4mm 2mm; vertical-align: top; }
+.s { text-align: right; white-space: nowrap; }
+figure { margin: 3mm 0 4mm; break-inside: avoid; } figure img, figure svg { display: block; margin: 0 auto; max-width: 100%; }
+figcaption { font-size: 9pt; color: #555; margin-top: 1.5mm; text-align: center; }
+.yeni { break-before: page; margin-top: 0; } a { color: #1b64be; text-decoration: none; } .kaynak li { font-size: 9pt; margin-bottom: .8mm; }
+svg text { font-family: "Segoe UI"; font-size: 12px; fill: #191919; }
+</style></head><body>
+
+<h1>Isıyı tek yöne geçiren termal diyot panel</h1>
+<p class="alt">Proje tanıtımı: ne olduğu, neler yapıldığı, ne bulunduğu. Tamamen dijital bir tasarım çalışmasıdır; Python ve ANSYS kullanıldı, deney yapılmadı.</p>
+
+<h2 style="margin-top:0">Kısaca</h2>
+<p>Elektrik diyodu akımı tek yönde geçirir. Bu projede aynı işi ısı için yapan bir panel tasarlandı: ısı bir yönde kolay, ters yönde zor geçiyor. Başarı, <b>doğrultma oranı</b> R ile ölçülüyor: ileri yönde geçen ısı, geri yönde geçen ısının kaç katı?</p>
+<table><tr><th>Tasarım</th><th class="s">İleri ısı akısı</th><th class="s">Geri ısı akısı</th><th class="s">R</th></tr>
+<tr><td>1. Düz panel: parafin + PMMA (akrilik) katmanları</td><td class="s">548 W/m²</td><td class="s">375 W/m²</td><td class="s">1,46</td></tr>
+<tr><td>2. Temas anahtarlı panel: parafin bir hava boşluğunu açıp kapatıyor</td><td class="s">14 972 W/m²</td><td class="s">1 234 W/m²</td><td class="s"><b>12,1</b></td></tr></table>
+<ul><li>Başlangıç fikri, katmanlar arasındaki yüzeyi fraktal yaparak R'yi artırmaktı. Hesaplar bunun düz panelde R'yi <b>düşürdüğünü</b> gösterdi.</li>
+<li>Düz panelin tavanını malzeme belirliyor. Bu tavanı aşmak için çalışma ilkesi değiştirildi ve temas anahtarı tasarlandı.</li>
+<li>Temas anahtarı yön değişince 14 saniyede kapanıyor, 33 saniyede açılıyor.</li></ul>
+
+<h2>Panel nasıl çalışıyor?</h2>
+<p>Her iki tasarımda da n-oktadekan kullanılıyor. Bu, 28 °C'de eriyen saf bir parafin. Erirken iki özelliği değişiyor: ısıyı daha kötü iletiyor (0,334'ten 0,152 W/mK'ye) ve hacmi yaklaşık %12 artıyor. Düz panel birinci özelliği, temas anahtarı ikincisini kullanıyor.</p>
+<figure><svg viewBox="0 0 640 235" width="640">
+<defs><marker id="o" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="26" markerHeight="26" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f47230"/></marker></defs>
+<g><text x="150" y="16" text-anchor="middle" style="font-weight:600">İleri: boşluk kapalı, ısı geçer</text>
+<rect x="60" y="30" width="180" height="20" fill="#9a9a9a"/><rect x="60" y="50" width="180" height="16" fill="#c9c9c9"/>
+<rect x="60" y="66" width="180" height="104" fill="#f7b48f"/><rect x="60" y="170" width="180" height="20" fill="#c9c9c9"/>
+<text x="150" y="44" text-anchor="middle">soğuk yüz, 20 °C</text><text x="150" y="185" text-anchor="middle">sıcak yüz, 40 °C</text><text x="72" y="122">erimiş parafin</text>
+<path d="M205 165V56" stroke="#f47230" stroke-width="12" marker-end="url(#o)"/></g>
+<g><text x="480" y="16" text-anchor="middle" style="font-weight:600">Geri: boşluk açık, ısı kesilir</text>
+<rect x="390" y="30" width="180" height="20" fill="#9a9a9a"/><rect x="390" y="64" width="180" height="16" fill="#c9c9c9"/>
+<rect x="390" y="80" width="180" height="90" fill="#fbe3d6"/><rect x="390" y="170" width="180" height="20" fill="#c9c9c9"/>
+<text x="480" y="44" text-anchor="middle">sıcak yüz, 40 °C</text><text x="480" y="185" text-anchor="middle">soğuk yüz, 20 °C</text><text x="402" y="130">katı parafin</text>
+<text x="384" y="61" text-anchor="end">hava boşluğu</text><path d="M535 51V57" stroke="#f47230" stroke-width="2"/><path d="M530 56h10l-5 7z" fill="#f47230"/></g>
+<text x="320" y="222" text-anchor="middle" style="fill:#555">Şematik, ölçekli değil. Kanatlar gösterilmedi.</text></svg>
+<figcaption>Şekil 1. Temas anahtarının çalışma ilkesi. Parafin erirken kapağı yukarı iter; donunca kapak geri iner.</figcaption></figure>
+<h3>Nerede işe yarar?</h3>
+<p>Sıcakken ısısını atması, çevre ısınınca ise korunması gereken sistemlerde: örneğin sıvı soğutmalı batarya paketleri. Bina cephesi için temas anahtarı bu haliyle uygun değil, nedeni “Sınırlar” bölümünde.</p>
+
+<h2 class="yeni">Neler yapıldı?</h2>
+<table><tr><th style="width:7mm">#</th><th>Adım</th><th>Nasıl</th><th>Çıktı</th></tr>
+<tr><td>1</td><td>1B model</td><td>Python; yarı analitik çözüm ve sonlu hacim çözümü karşılaştırıldı</td><td>R'nin kuramsal tavanı, en iyi kalınlık</td></tr>
+<tr><td>2</td><td>Arayüz geometrisi</td><td>Üçgen, parmaklı ve fraktal şekiller; ardından şekli serbest bırakan topoloji optimizasyonu</td><td>Düz arayüz en iyisi</td></tr>
+<tr><td>3</td><td>3B doğrulama</td><td>ANSYS Mechanical APDL, dört ağ seviyesi (250–79 497 düğüm)</td><td>Analitik çözümle fark %0,03'ün altında</td></tr>
+<tr><td>4</td><td>Literatür taraması</td><td>Malzeme verisi ve önceki çalışmalar</td><td>Veriler düzeltildi, yenilik iddiası netleşti</td></tr>
+<tr><td>5</td><td>Temas anahtarı</td><td>2B model; boşluk, erime oranıyla birlikte çözüldü. ANSYS'te tekrarlandı</td><td>R ≈ 12</td></tr>
+<tr><td>6</td><td>Duyarlılık</td><td>Kanat aralığı, temas direnci, genleşme, kenar kaçağı, sıcaklık, dış taşınım değiştirildi</td><td>Tasarımın kullanım sınırları</td></tr>
+<tr><td>7</td><td>Tepki süresi</td><td>Erime ısısını içeren zamana bağlı model; erime ve donma ANSYS ile karşılaştırıldı</td><td>14 s kapanma, 33 s açılma</td></tr></table>
+
+<h2>Birinci tasarım: düz panel</h2>
+<p>5 mm parafin ile 4 mm PMMA üst üste konur. Parafin soğuk taraftayken katıdır ve ısıyı iyi iletir; sıcak taraftayken erir ve daha kötü iletir. PMMA'nın iletkenliği değişmediği için iki yöndeki toplam direnç farklı olur.</p>
+<h3>Bir tavan var</h3>
+<p>Bu tür bir panelde R, en fazla parafinin iki haldeki iletkenlik oranının karekökü kadar olabiliyor: √(0,334 / 0,152) = <b>1,48</b>. Optimizasyon 4,2 mm PMMA ve 20/40 °C yüzlerle 1,47'ye ulaştı, yani tavana çok yakın. Daha iyi kalınlık seçmek sonucu artık değiştirmiyor.</p>
+<figure><img src="grafik_1_tasarim_haritasi.png" style="height:64mm"><figcaption>Şekil 2. PMMA kalınlığı ve soğuk yüz sıcaklığına göre R. En iyi nokta dar bir bölgede.</figcaption></figure>
+<h3>Fraktal arayüz neden işe yaramadı?</h3>
+<p>Arayüz girintili yapıldığında parafinin bir kısmı erime sıcaklığının yanlış tarafında kalıyor ve hal değiştirmiyor. Değişmeyen parafin de doğrultmaya katkı vermiyor. Her şekil için hacim oranı ve sıcaklık yeniden optimize edildiği halde R düştü.</p>
+<figure><img src="grafik_2_geometri.png" style="height:74mm"><figcaption>Şekil 3. Girinti büyüdükçe R düşüyor; bütün şekiller kuramsal tavanın altında.</figcaption></figure>
+<p>Şekli bilgisayara bırakan topoloji optimizasyonu da aynı sonuca vardı: PMMA ile ikisi rastgele dört farklı başlangıçtan düz arayüze ulaştı. Bu güçlü bir sayısal gözlem, ama her malzeme ve geometri için kanıt değil.</p>
+<figure><img src="grafik_3_topoloji.png" style="height:92mm"><figcaption>Şekil 4. Üstte başlangıçlar, altta optimizasyonun vardığı sonuçlar. Koyu: parafin, açık: PMMA.</figcaption></figure>
+
+<h2>İkinci tasarım: temas anahtarlı panel</h2>
+<p>Düz panelde parafin ısının geçtiği ana yoldur, bu yüzden kendi iletkenliği R'yi sınırlar. İkinci tasarımda parafine başka bir iş verildi: genleşerek 0,40 mm'lik hava boşluğunu kapatmak. R'yi artık boşluğun açık ve kapalı halleri arasındaki fark belirliyor, dolayısıyla karekök tavanı geçerli değil.</p>
+<figure><img src="grafik_5_anahtar_kesit.png" style="height:98mm"><figcaption>Şekil 5. Solda yapı, ortada ve sağda iki yöndeki sıcaklıklar. Geri yönde sıcaklık farkının neredeyse tamamı hava boşluğunda.</figcaption></figure>
+<h3>Parmaklı geometri burada gerekli</h3>
+<p>Parafin ısıyı kötü iletir. Alttan ve üstten iç içe geçen alüminyum kanatlar ısıyı parafinin içinden kısa yoldan geçirir. Aynı miktarda parafin kanatsız kullanıldığında R yalnızca 1,04 oluyor. Kanat aralığı 2 mm'den 0,25 mm'ye inince R 4,6'dan 15,2'ye çıkıyor.</p>
+<h3>ANSYS ile karşılaştırma</h3>
+<table><tr><th>Tasarım</th><th class="s">R, Python</th><th class="s">R, ANSYS 3B</th><th class="s">En ince ANSYS ağı</th></tr>
+<tr><td>Düz panel</td><td class="s">1,463</td><td class="s">1,463</td><td class="s">79 497 düğüm</td></tr>
+<tr><td>Temas anahtarlı panel</td><td class="s">12,15</td><td class="s">12,16</td><td class="s">43 065 düğüm</td></tr></table>
+<p>Burada Python'un en ince ağdaki değeri (12,15) verildi; temel ağda 12,14'tür. Bu uyum denklemlerin doğru çözüldüğünü gösterir. İki model aynı varsayımları kullandığı için, varsayımların gerçeğe uyduğunu göstermez; onun için deney gerekir.</p>
+<h3>Ne kadar hızlı?</h3>
+<p>Yön değiştiğinde parafinin erimesi veya donması gerekir. Yüz sıcaklıkları aniden değişirse boşluk 14 saniyede kapanıyor ve 33 saniyede %90 açılıyor. Sıvı soğutmada (2000 W/m²K) bu süreler 54 ve 164 saniyeye uzuyor.</p>
+<figure><img src="grafik_8_tepki_suresi.png" style="height:68mm"><figcaption>Şekil 6. Solda boşluğun hareketi, sağda erime ve donmanın iki yazılımdaki karşılaştırması.</figcaption></figure>
+<p>Isı yönü çok sık değişirse kazanç azalıyor, çünkü her geçişte bir miktar ısı geri kaçıyor:</p>
+<table><tr><th>Yönün değişme aralığı</th><th class="s">1 dk</th><th class="s">2 dk</th><th class="s">5 dk</th><th class="s">10 dk</th><th class="s">30 dk</th><th class="s">Sürekli</th></tr>
+<tr><td>Etkin doğrultma oranı</td><td class="s">2,6</td><td class="s">4,6</td><td class="s">7,6</td><td class="s">9,4</td><td class="s">11,1</td><td class="s">12,1</td></tr></table>
+
+<h2>Sınırlar</h2>
+<figure><img src="grafik_6_anahtar_sinirlar.png" style="height:68mm"><figcaption>Şekil 7. Solda sıcaklık penceresi, sağda panelin dışındaki hava veya sıvının etkisi.</figcaption></figure>
+<ul><li><b>Sıcaklık penceresi:</b> Yüzler arasında 20 °C fark varken soğuk yüz 14–24 °C arasında olmalı. 26 °C'de parafin donamayabiliyor, boşluk kapalı kalıyor ve diyot etkisi kayboluyor.</li>
+<li><b>Dış ortam:</b> Panel havayla temas ediyorsa asıl direnç havanın kendisidir ve sistemin oranı 1,07'ye iner. Bina cephesine bu yüzden uygun değil. Sıvı soğutmada oran 7,4.</li>
+<li><b>Mekanik davranış hesaplanmadı:</b> Haznenin sızdırmaz olduğu, kapağın dik hareket ettiği ve donarken yayla geri geldiği varsayıldı.</li>
+<li><b>Sıvı parafindeki akış hesaba katılmadı:</b> Düz panel sonuçları sıcak yüz üstteyken geçerlidir.</li>
+<li><b>Veriler:</b> Parafin değerleri yayımlanmış bir derlemeden alındı [8]. PMMA, alüminyum, hava ve ısıl ped için tipik değerler kullanıldı; kaynak eklenmeli.</li></ul>
+<p>Gerçek bir anahtarda R'nin 12'nin altında çıkması beklenir.</p>
+
+<h2>Literatürdeki yeri</h2>
+<figure><img src="grafik_7_karsilastirma.png" style="height:53mm"><figcaption>Şekil 8. FDM: faz değiştiren malzeme. Bu çalışmanın değerleri hesap, diğerleri yayınlarda bildirilen değerler; koşullar birbirinden farklı.</figcaption></figure>
+<p><b>Daha önce bilinenler:</b> Karekök kuralı [2], arayüz şeklinin etkisi [6] ve parafinle çalışan ısı anahtarı [7]. NASA'nın Mars gezginlerinde batarya sıcaklığı için böyle bir anahtar kullanıldı.</p>
+<p><b>Bu çalışmanın olası katkısı:</b> Faz değiştiren bir diyotta topoloji optimizasyonunun düz arayüzü seçmesi, genleşmeli anahtarın panel diyot olarak tasarlanması ve hangi sıcaklıkta kilitlendiğinin çıkarılması. Kısa taramada aynısına rastlanmadı, ama “ilk” demek için daha kapsamlı bir tarama gerekir.</p>
+
+<h2>Sonuç</h2>
+<p>Proje, fraktal arayüzün doğrultmayı artıracağı fikriyle başladı ve düz panelde bunun tersini buldu. Aynı malzeme ısıyı taşıyan katman yerine anahtarı çalıştıran parça olarak kullanılınca, hesaplanan oran 1,5'ten 12'ye çıktı. Parmaklı geometri de asıl yararını burada gösterdi.</p>
+<p>Çalışma ilerletilecekse ilk iş mekanik tasarım: hazne basıncı, yay ve sızdırmazlık. Ardından küçük bir prototip, hesaplardaki varsayımları sınayabilir.</p>
+
+<h2>Kısa sözlük</h2>
+<table><tr><td style="width:42mm"><b>Isı akısı (W/m²)</b></td><td>Bir metrekareden saniyede geçen ısı.</td></tr>
+<tr><td><b>Isıl iletkenlik (W/mK)</b></td><td>Malzemenin ısıyı ne kadar kolay ilettiği. Alüminyum 167, parafin 0,15–0,33.</td></tr>
+<tr><td><b>Faz değiştiren malzeme</b></td><td>Çalışma sıcaklığında eriyip donan malzeme; burada n-oktadekan.</td></tr>
+<tr><td><b>Ağ bağımsızlığı</b></td><td>Hesap ağı sıklaştırıldığında sonucun artık değişmemesi.</td></tr>
+<tr><td><b>Topoloji optimizasyonu</b></td><td>Malzemenin nereye konacağına bilgisayarın adım adım karar vermesi.</td></tr></table>
+
+<h2>Kaynaklar</h2>
+<p style="font-size:9pt">[1], [2], [4], [6] ve [7] için yalnızca özet veya tanıtım sayfası okunabildi; resmî atıftan önce tam metinlere bakılmalı.</p>
+<ol class="kaynak"><li>Cottrill, Strano, <i>Adv. Energy Mater.</i> 5(23), 2015. <a href="https://advanced.onlinelibrary.wiley.com/doi/10.1002/aenm.201500921">doi:10.1002/aenm.201500921</a></li>
+<li>Cottrill vd., <i>Adv. Energy Mater.</i>, 2018. <a href="https://advanced.onlinelibrary.wiley.com/doi/abs/10.1002/aenm.201702692">doi:10.1002/aenm.201702692</a></li>
+<li>Meng vd., 2018. <a href="https://arxiv.org/pdf/1810.06901">arXiv:1810.06901</a></li>
+<li>Kommandur vd., <i>Adv. Mater. Technol.</i>, 2022. <a href="https://advanced.onlinelibrary.wiley.com/doi/abs/10.1002/admt.202101060">doi:10.1002/admt.202101060</a></li>
+<li>Sadat, Le Dez, <i>Mech. Res. Commun.</i> 76, 48–50, 2016. <a href="https://arxiv.org/abs/1808.06593">arXiv:1808.06593</a></li>
+<li>Vozel, Kitanovski, <i>iScience</i> 28(11), 113724, 2025. <a href="https://doi.org/10.1016/j.isci.2025.113724">doi:10.1016/j.isci.2025.113724</a></li>
+<li>Sunada vd., SAE 2002-01-2275, 2002. <a href="https://saemobilus.sae.org/papers/design-flight-qualification-a-paraffin-actuated-heat-switch-mars-surface-applications-2002-01-2275">saemobilus.sae.org</a></li>
+<li>Faden vd., <i>Materials</i> 12(18), 2974, 2019. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6766243">PMC6766243</a></li></ol>
+</body></html>

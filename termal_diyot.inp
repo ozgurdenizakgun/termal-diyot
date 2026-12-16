@@ -1,0 +1,95 @@
+! 3B termal diyot, ANSYS Mechanical APDL. SI birimler, sicaklik C.
+! 4x4x9 mm simetri hucresi: alt 5 mm n-oktadekan, ust 4 mm PMMA.
+! genlik=0 duz arayuz; genlik=2 mm dama tahtasi (3B parmakli) arayuz.
+! gg (genlik, mm) ve nn (ag seviyesi 1-4) komut satirindan gelir: 3_ansys_calistir.ps1
+! Cikti: sonuc_mapdl.csv -> genlik, n, dugum, qi, qg, denge hatasi, R
+/NERR,0
+/PREP7
+  a=4e-3
+  hp=5e-3
+  ht=9e-3
+  nd=4*2**(nn-1)                 ! a kenarinda 4,8,16,32 eleman
+  ET,1,SOLID278
+  MPTEMP,1,0,27.5,28.5,100      ! parafin: 28 C'de 1 K genislikte erime
+  MPDATA,KXX,1,1,0.334,0.334,0.152,0.152
+  MP,KXX,2,0.19                 ! PMMA
+  BLOCK,0,a,0,a,0,ht
+  LSEL,S,LENGTH,,a
+  LESIZE,ALL,,,nd
+  LSEL,S,LENGTH,,ht
+  LESIZE,ALL,,,nd*9/4
+  ALLSEL
+  MSHKEY,1
+  MAT,2
+  VMESH,ALL
+  ! parafin bolgesi
+  amp=gg*1e-3
+  *IF,gg,EQ,0,THEN
+    ESEL,S,CENT,Z,0,hp
+    MPCHG,1,ALL
+  *ELSE
+    ESEL,S,CENT,Z,0,hp-amp
+    MPCHG,1,ALL
+    ESEL,S,CENT,Z,0,hp+amp
+    ESEL,R,CENT,X,0,a/2
+    ESEL,R,CENT,Y,0,a/2
+    MPCHG,1,ALL
+    ESEL,S,CENT,Z,0,hp+amp
+    ESEL,R,CENT,X,a/2,a
+    ESEL,R,CENT,Y,a/2,a
+    MPCHG,1,ALL
+  *ENDIF
+  ALLSEL
+  *GET,ndug,NODE,0,COUNT
+  FINISH
+  *DIM,qq,ARRAY,2
+  *DIM,qu,ARRAY,2
+  *DO,yon,1,2                   ! 1: ileri (parafin soguk), 2: geri
+    /SOLU
+    ANTYPE,STATIC
+    NROPT,FULL
+    AUTOTS,ON
+    NSUBST,5,200,1
+    KBC,0
+    CNVTOL,HEAT,,1e-6,2,1e-9
+    NEQIT,60
+    OUTRES,ALL,LAST
+    TUNIF,28
+    Talt=20
+    Tust=40
+    *IF,yon,EQ,2,THEN
+      Talt=40
+      Tust=20
+    *ENDIF
+    NSEL,S,LOC,Z,0
+    D,ALL,TEMP,Talt
+    NSEL,S,LOC,Z,ht
+    D,ALL,TEMP,Tust
+    ALLSEL
+    SOLVE
+    *GET,yakin,ACTIVE,0,SOLU,CNVG
+    FINISH
+    /POST1
+    SET,LAST
+    NSEL,S,LOC,Z,0
+    FSUM
+    *GET,h1,FSUM,0,ITEM,HEAT
+    NSEL,S,LOC,Z,ht
+    FSUM
+    *GET,h2,FSUM,0,ITEM,HEAT
+    ALLSEL
+    *IF,yakin,NE,1,THEN
+      h1=0
+    *ENDIF
+    qq(yon)=ABS(h1)/(a*a)
+    qu(yon)=ABS(h2)/(a*a)
+    FINISH
+  *ENDDO
+  denge=100*ABS(qq(1)-qu(1))/qu(1)+100*ABS(qq(2)-qu(2))/qu(2)
+  oran=qq(1)/qq(2)
+  *CFOPEN,sonuc_mapdl,csv,,APPEND
+  *VWRITE,gg,nd,ndug,qq(1),qq(2),denge,oran
+(F4.1,',',F5.0,',',F9.0,',',F12.5,',',F12.5,',',E10.3,',',F9.6)
+  *CFCLOS
+FINISH
+/EXIT,NOSAVE

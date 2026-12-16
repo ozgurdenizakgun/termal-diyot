@@ -1,0 +1,125 @@
+! Temas anahtarli termal diyot, ANSYS MAPDL 3B prizmatik birim hucre (SI, C).
+! nn = ag seviyesi 1-3, komut satirindan gelir (6_ansys_anahtar.ps1).
+! Bosluk: 0.25 mm kalinlikta temsili katman, k_etkin = kalinlik / R_bosluk.
+! Erime orani -> strok -> bosluk dongusu burada da kendi icinde tutarli cozulur.
+! Ileri cozum ACIK, geri cozum KAPALI durumdan baslar (zor yonler).
+/NERR,0
+/PREP7
+hx=1e-3/(8*2**(nn-1))
+hy=0.25e-3/(2**(nn-1))
+nz=2**(nn-1)
+g0=0.40e-3
+gen=0.1173
+hacim=5.5e-3
+kgaz=0.026
+rt=1e-4
+hrad=0.1584
+tg=0.25e-3
+ht=16.25e-3
+wx=1e-3
+wz=0.5e-3
+ET,1,SOLID278
+MPTEMP,1,0,27.5,28.5,100
+MPDATA,KXX,1,1,0.334,0.334,0.152,0.152
+MP,KXX,2,167
+MP,KXX,3,3.0
+MP,KXX,4,tg/rt
+BLOCK,0,wx,0,ht,0,wz
+LSEL,S,LENGTH,,wx
+LESIZE,ALL,,,NINT(wx/hx)
+LSEL,S,LENGTH,,ht
+LESIZE,ALL,,,NINT(ht/hy)
+LSEL,S,LENGTH,,wz
+LESIZE,ALL,,,nz
+ALLSEL
+MSHKEY,1
+MAT,2
+VMESH,ALL
+! hazne: y = 2..12 mm, once tamami oktadekan, sonra kanatlar
+ESEL,S,CENT,Y,2e-3,12e-3
+MPCHG,1,ALL
+ESEL,S,CENT,Y,2e-3,11e-3
+ESEL,R,CENT,X,0,0.25e-3
+MPCHG,2,ALL
+ESEL,S,CENT,Y,3e-3,12e-3
+ESEL,R,CENT,X,0.75e-3,wx
+MPCHG,2,ALL
+ESEL,S,CENT,Y,13e-3,13.25e-3
+MPCHG,4,ALL
+ESEL,S,CENT,Y,13.25e-3,15.25e-3
+MPCHG,3,ALL
+ALLSEL
+*GET,ndug,NODE,0,COUNT
+FINISH
+*DIM,qq,ARRAY,2
+*DIM,gg,ARRAY,2
+*DIM,er,ARRAY,2
+*DIM,it,ARRAY,2
+*DO,yon,1,2
+  TA=40
+  TB=20
+  gap=g0
+  *IF,yon,EQ,2,THEN
+    TA=20
+    TB=40
+    gap=0
+  *ENDIF
+  *DO,kk,1,12
+    /PREP7
+    rg=1/(kgaz/(gap+kgaz*rt)+hrad)
+    MP,KXX,4,tg/rg
+    FINISH
+    /SOLU
+    ANTYPE,STATIC
+    NROPT,FULL
+    AUTOTS,ON
+    NSUBST,5,200,1
+    KBC,0
+    CNVTOL,HEAT,,1e-6,2,1e-9
+    NEQIT,60
+    OUTRES,ALL,LAST
+    TUNIF,28
+    NSEL,S,LOC,Y,0
+    D,ALL,TEMP,TA
+    NSEL,S,LOC,Y,ht
+    D,ALL,TEMP,TB
+    ALLSEL
+    SOLVE
+    *GET,yakin,ACTIVE,0,SOLU,CNVG
+    FINISH
+    /POST1
+    SET,LAST
+    NSEL,S,LOC,Y,0
+    FSUM
+    *GET,h1,FSUM,0,ITEM,HEAT
+    ALLSEL
+    ESEL,S,MAT,,1
+    *GET,n1,ELEM,0,COUNT
+    ETABLE,ts,TEMP
+    ESEL,R,ETAB,ts,28,1000
+    *GET,n2,ELEM,0,COUNT
+    ALLSEL
+    FINISH
+    *IF,yakin,NE,1,THEN
+      h1=0
+    *ENDIF
+    fi=n2/n1
+    yeni=g0-gen*hacim*fi
+    *IF,yeni,LT,0,THEN
+      yeni=0
+    *ENDIF
+    qq(yon)=ABS(h1)/(wx*wz)+20       ! +20: kenar kacagi 1 W/m2K x 20 K
+    gg(yon)=gap*1000
+    er(yon)=fi
+    it(yon)=kk
+    *IF,ABS(yeni-gap),LT,1e-7,EXIT
+    gap=yeni
+  *ENDDO
+*ENDDO
+oran=qq(1)/qq(2)
+*CFOPEN,sonuc_anahtar_mapdl,csv,,APPEND
+*VWRITE,nn,ndug,qq(1),qq(2),oran,gg(1),gg(2),er(1),er(2),it(1),it(2)
+(F3.0,',',F9.0,',',F12.3,',',F12.3,',',F9.4,',',F7.4,',',F7.4,',',F7.4,',',F7.4,',',F4.0,',',F4.0)
+*CFCLOS
+FINISH
+/EXIT,NOSAVE
